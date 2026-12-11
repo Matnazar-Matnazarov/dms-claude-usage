@@ -7,8 +7,15 @@
     "license": "MIT",
     "icon": "data_usage",
     "type": "widget",
+    "capabilities": [
+        "dankbar-widget"
+    ],
     "component": "./ClaudeUsage.qml",
     "settings": "./ClaudeUsageSettings.qml",
-    "permissions": ["settings_read", "settings_write", "process"],
+    "permissions": [
+        "settings_read",
+        "settings_write",
+        "process"
+    ],
     "requires_dms": ">=2.1.0"
 }
