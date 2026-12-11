@@ -1,1 +1,8 @@
 helper/target/
+
+# Personal photos and wallpapers never belong in this repo.
+Rose/
+.rose*/
+*.jpg
+*.jpeg
+*.webp
