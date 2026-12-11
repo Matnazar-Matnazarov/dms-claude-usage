@@ -1,6 +1,6 @@
 {
     "id": "dmsClaudeUsage",
-    "name": "Claude Usage",
+    "name": "Claude Limits",
     "description": "Claude Code plan limits in the bar: session and weekly usage with reset times and pace, plus local token counts and API-equivalent cost per day and model.",
     "version": "1.0.0",
     "author": "Matnazar Matnazarov",
