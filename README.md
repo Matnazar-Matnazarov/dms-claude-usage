@@ -2,6 +2,8 @@
 
 Claude Code usage for [DankMaterialShell](https://github.com/AvengeMedia/DankMaterialShell).
 
+<p align="center"><img src="docs/panel.png" width="440" alt="Claude usage panel with session and weekly limits, token counts and chart"></p>
+
 - **Plan limits in the bar:** a ring with your 5-hour session usage (or the weekly one, or both).
 - **Pace:** a marker shows where usage would be if spread evenly over the window, and a line warns “At this pace: limit in 1h 20m”.
 - **Reset times** for the session and the week.
@@ -23,6 +25,10 @@ git clone https://github.com/Matnazar-Matnazarov/dms-claude-usage ~/projects/dms
 ~/projects/dms-claude-usage/install.sh
 ```
 
-Needs Rust (cargo) and `curl`. Then add **Claude Usage** to a bar in Settings → Widgets.
+Needs Rust (cargo) and `curl`. Then add **Claude Usage** to a bar in **Settings → Widgets**. Sign in to Claude Code once so the credentials file exists.
+
+## Privacy
+
+Nothing leaves your machine except the one request Claude Code's own `/usage` makes. Token counts and costs are computed locally from your transcripts.
 
 MIT © Matnazar Matnazarov
