@@ -1,0 +1,16 @@
+[package]
+name = "dms-claude-usage"
+version = "1.0.0"
+edition = "2021"
+license = "MIT"
+description = "Claude Code plan limits and token usage for the DMS bar"
+
+[dependencies]
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

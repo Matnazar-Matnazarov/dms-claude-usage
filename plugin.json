@@ -1,0 +1,14 @@
+{
+    "id": "dmsClaudeUsage",
+    "name": "Claude Usage",
+    "description": "Claude Code plan limits in the bar: session and weekly usage with reset times and pace, plus local token counts and API-equivalent cost per day and model.",
+    "version": "1.0.0",
+    "author": "Matnazar Matnazarov",
+    "license": "MIT",
+    "icon": "data_usage",
+    "type": "widget",
+    "component": "./ClaudeUsage.qml",
+    "settings": "./ClaudeUsageSettings.qml",
+    "permissions": ["settings_read", "settings_write", "process"],
+    "requires_dms": ">=2.1.0"
+}
