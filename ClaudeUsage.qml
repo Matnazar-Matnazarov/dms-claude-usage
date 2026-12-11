@@ -93,7 +93,6 @@ PluginComponent {
         onTriggered: root.nowSec = Date.now() / 1000
     }
 
-    pillClickAction: () => root.triggerPopout()
     popoutWidth: 420
 
     // ── Bar ──
