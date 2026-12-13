@@ -370,6 +370,27 @@ fn cost(prices: &HashMap<String, Price>, model: &str, c: &Counts) -> Option<f64>
 
 // ── Plan limits ──
 
+/// Claude Code's version, for the User-Agent. `claude --version` starts a whole runtime,
+/// so the answer is kept for a day.
+fn claude_version(cache: &Path) -> String {
+    let fresh = fs::metadata(cache).and_then(|m| m.modified()).ok().and_then(|t| t.elapsed().ok()).is_some_and(|a| a.as_secs() < 86400);
+    if let Some(v) = fresh.then(|| fs::read_to_string(cache).ok()).flatten().filter(|v| !v.is_empty()) {
+        return v;
+    }
+    let found = Command::new("claude")
+        .arg("--version")
+        .output()
+        .ok()
+        .and_then(|o| String::from_utf8_lossy(&o.stdout).split_whitespace().next().map(str::to_string));
+    match found {
+        Some(v) => {
+            let _ = fs::write(cache, &v);
+            v
+        }
+        None => "2.0.0".into(),
+    }
+}
+
 fn fetch_limits(cred_path: &Path, cache: &Path, max_age: i64) -> Value {
     if let Ok(text) = fs::read_to_string(cache) {
         if let Ok(v) = serde_json::from_str::<Value>(&text) {
@@ -390,12 +411,7 @@ fn fetch_limits(cred_path: &Path, cache: &Path, max_age: i64) -> Value {
     if token.contains(['"', '\n', '\r', '\\']) {
         return json!({ "error": "Unexpected token format", "plan": plan });
     }
-    let version = Command::new("claude")
-        .arg("--version")
-        .output()
-        .ok()
-        .and_then(|o| String::from_utf8_lossy(&o.stdout).split_whitespace().next().map(str::to_string))
-        .unwrap_or_else(|| "2.0.0".into());
+    let version = claude_version(&cache.with_file_name("version"));
     let child = Command::new("curl")
         .args(["-s", "--max-time", "8", "-w", "\n%{http_code}", "-K", "-"])
         .args(["-H", "anthropic-beta: oauth-2025-04-20", "-H", &format!("User-Agent: claude-code/{version}"), USAGE_URL])
