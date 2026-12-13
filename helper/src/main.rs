@@ -246,12 +246,15 @@ impl Index {
         }
     }
 
-    fn update(&mut self, root: &Path, offset: i64) {
+    /// Reads what is new. Returns whether the index changed and needs saving.
+    fn update(&mut self, root: &Path, offset: i64) -> bool {
         let horizon = now() - KEEP_DAYS * 86400;
         let since = UNIX_EPOCH + Duration::from_secs(horizon.max(0) as u64);
         let files = jsonl_files(root, since);
         // A file that shrank was rewritten: start over so nothing is counted twice.
+        let mut changed = false;
         if files.iter().any(|(p, len)| self.files.get(p.to_string_lossy().as_ref()).is_some_and(|o| *o > *len)) {
+            changed = true;
             *self = Index { files: HashMap::new(), seen: HashSet::new(), days: BTreeMap::new() };
         }
         let jobs: Vec<(PathBuf, u64)> = files
@@ -280,19 +283,23 @@ impl Index {
             handles.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
         });
         for (path, recs, pos) in results {
+            changed |= self.files.get(&path) != Some(&pos);
             for r in recs {
                 self.add(r);
             }
             self.files.insert(path, pos);
         }
         // Forget files that left the window, and days older than it.
+        let (files_before, days_before) = (self.files.len(), self.days.len());
         let live: HashSet<String> = files.iter().map(|(p, _)| p.to_string_lossy().into_owned()).collect();
         self.files.retain(|p, _| live.contains(p));
         let first_day = (horizon + offset).div_euclid(86400);
         self.days.retain(|d, _| *d >= first_day);
         if self.seen.len() > 400_000 {
             self.seen.clear(); // bounded memory; duplicates older than this are long counted
+            changed = true;
         }
+        changed || files_before != self.files.len() || days_before != self.days.len()
     }
 }
 
@@ -510,8 +517,10 @@ fn main() {
         let lim = s.spawn(|| fetch_limits(&claude_dir.join(".credentials.json"), &cache_dir.join("limits.json"), max_age));
         let index_path = cache_dir.join("index.json");
         let mut idx = Index::load(&index_path);
-        idx.update(&claude_dir.join("projects"), offset);
-        idx.save(&index_path);
+        // The index can be megabytes: write it only when a transcript moved.
+        if idx.update(&claude_dir.join("projects"), offset) {
+            idx.save(&index_path);
+        }
         (lim.join().unwrap_or(Value::Null), idx)
     });
     let prices = load_prices(&cache_dir.join("prices.json"));
@@ -574,6 +583,19 @@ mod tests {
         let (recs, pos2) = read_new(&p, pos, 0);
         assert!(recs.is_empty());
         assert_eq!(pos2, pos);
+        fs::remove_dir_all(&dir).ok();
+    }
+
+    #[test]
+    fn unchanged_transcripts_need_no_save() {
+        let dir = std::env::temp_dir().join(format!("dcu-idx-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("a.jsonl"), "{}\n").unwrap();
+        let mut idx = Index { files: HashMap::new(), seen: HashSet::new(), days: BTreeMap::new() };
+        assert!(idx.update(&dir, 0));
+        assert!(!idx.update(&dir, 0));
+        fs::write(dir.join("a.jsonl"), "{}\n{}\n").unwrap();
+        assert!(idx.update(&dir, 0));
         fs::remove_dir_all(&dir).ok();
     }
 
