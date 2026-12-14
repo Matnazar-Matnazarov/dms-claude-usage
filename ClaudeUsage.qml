@@ -61,7 +61,8 @@ PluginComponent {
         return "On track";
     }
     function modelName(m) {
-        return m.replace(/^claude-/, "").replace(/-(\d+)-(\d+)$/, " $1.$2").replace(/-(\d+)$/, " $1").replace(/^./, c => c.toUpperCase());
+        // "claude-opus-5-5-20261101[1m]" reads as "Opus 5.5": drop the date and the context suffix.
+        return m.replace(/\[.*$/, "").replace(/-\d{8}$/, "").replace(/^claude-/, "").replace(/-(\d+)-(\d+)$/, " $1.$2").replace(/-(\d+)$/, " $1").replace(/^./, c => c.toUpperCase());
     }
 
     function refresh() {
