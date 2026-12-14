@@ -271,7 +271,7 @@ PluginComponent {
                                     color: Theme.surfaceText
                                 }
                                 StyledText {
-                                    visible: root.showCost && root.data?.priced
+                                    visible: root.showCost && !!root.data?.priced
                                     text: root.fmtCost(root.data?.[modelData[1]]?.cost ?? 0)
                                     font.pixelSize: Theme.fontSizeSmall
                                     font.features: { "tnum": 1 }
@@ -330,7 +330,7 @@ PluginComponent {
                             width: parent.width
                             StyledText { width: parent.width * 0.5; text: root.modelName(modelData.model); color: Theme.surfaceText; elide: Text.ElideRight }
                             StyledText { width: parent.width * 0.25; horizontalAlignment: Text.AlignRight; text: root.fmtTokens(modelData.tokens); font.features: { "tnum": 1 }; color: Theme.surfaceText }
-                            StyledText { width: parent.width * 0.25; horizontalAlignment: Text.AlignRight; visible: root.showCost && root.data?.priced; text: root.fmtCost(modelData.cost); font.features: { "tnum": 1 }; color: Theme.surfaceVariantText }
+                            StyledText { width: parent.width * 0.25; horizontalAlignment: Text.AlignRight; visible: root.showCost && !!root.data?.priced; text: root.fmtCost(modelData.cost); font.features: { "tnum": 1 }; color: Theme.surfaceVariantText }
                         }
                     }
                 }
