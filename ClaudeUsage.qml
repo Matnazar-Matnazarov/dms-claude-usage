@@ -20,6 +20,7 @@ PluginComponent {
 
     property var data: null
     property bool loading: false
+    property bool missing: false
     property real nowSec: Date.now() / 1000
 
     readonly property var limits: data?.limits ?? []
@@ -78,6 +79,17 @@ PluginComponent {
             }
         }
         onExited: code => { if (code !== 0) root.loading = false; }
+        // A missing program reports no exit, only that it is not running.
+        property bool launched: false
+        onStarted: launched = true
+        onRunningChanged: {
+            if (running) return;
+            if (!launched) {
+                root.loading = false;
+                root.missing = true;
+            }
+            launched = false;
+        }
     }
     Timer {
         interval: Math.max(1, root.intervalMin) * 60000
@@ -166,6 +178,7 @@ PluginComponent {
             headerText: "Claude"
             detailsText: {
                 const plan = root.data?.plan ? root.data.plan.charAt(0).toUpperCase() + root.data.plan.slice(1) + " plan" : "";
+                if (root.missing) return "dms-claude-usage is not installed: run install.sh";
                 const note = root.data?.stale ? " · " + root.data.stale : root.data?.error ? " · " + root.data.error : "";
                 return plan + note;
             }
